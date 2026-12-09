@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probe Dua Titik – Hambatan Batang Logam Bercacat</title>
+<!-- Font Nunito dari Google Fonts; Garet dipakai jika terpasang di komputer -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* ===== Variabel warna dan font ===== */
+  :root {
+    --latar: #FFFEF9;
+    --biru: #2377FE;
+    --biru-muda: #E8F0FF;
+    --lime: #A3E635;
+    --lime-tua: #65A30D;
+    --teks: #374151;
+    --teks-redup: #6B7280;
+    --garis: #E5E7EB;
+    --font-judul: "Nunito", sans-serif;
+    --font-teks: "Garet", "Nunito", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--latar);
+    color: var(--teks);
+    font-family: var(--font-teks);
+    line-height: 1.55;
+  }
+  .wadah {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 36px 24px 56px;
+  }
+  h1 {
+    font-family: var(--font-judul);
+    font-weight: 900;
+    color: var(--biru);
+    font-size: 30px;
+    margin: 0 0 6px;
+    letter-spacing: -0.3px;
+  }
+  .subjudul {
+    color: var(--teks-redup);
+    margin: 0 0 28px;
+    font-size: 15.5px;
+    max-width: 780px;
+  }
+  h2 {
+    font-family: var(--font-judul);
+    font-weight: 800;
+    color: var(--biru);
+    font-size: 19px;
+    margin: 0 0 14px;
+  }
+
+  /* ===== Kartu putih bersudut membulat ===== */
+  .kartu {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 6px 24px rgba(35, 119, 254, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+    padding: 22px 24px;
+    margin-bottom: 24px;
+  }
+
+  /* ===== Panel kontrol ===== */
+  .kontrol {
+    display: grid;
+    grid-template-columns: auto auto 1fr 1fr;
+    gap: 18px 28px;
+    align-items: end;
+  }
+  .grup label.judul-kontrol {
+    display: block;
+    font-family: var(--font-judul);
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--teks);
+    margin-bottom: 8px;
+  }
+  .nilai-kontrol {
+    font-weight: 800;
+    color: var(--biru);
+    background: var(--biru-muda);
+    padding: 1px 8px;
+    border-radius: 999px;
+    margin-left: 4px;
+    font-family: var(--font-judul);
+  }
+  .segmen {
+    display: inline-flex;
+    background: #F3F4F6;
+    border-radius: 999px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .segmen button {
+    border: none;
+    background: transparent;
+    font-family: var(--font-judul);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--teks);
+    padding: 7px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .segmen button:hover { background: #E5E7EB; }
+  .segmen button.aktif {
+    background: var(--lime);
+    color: #1F2937;
+    box-shadow: 0 2px 6px rgba(101, 163, 13, 0.35);
+  }
+  input[type="number"] {
+    width: 96px;
+    font-family: var(--font-judul);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--teks);
+    padding: 7px 12px;
+    border: 2px solid var(--garis);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="number"]:focus { border-color: var(--lime); }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--lime);
+    cursor: pointer;
+  }
+
+  /* ===== Canvas ===== */
+  .kartu-canvas { padding: 14px; }
+  canvas {
+    display: block;
+    width: 100%;
+    max-width: 900px;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 14px;
+  }
+
+  /* ===== Panel hasil ===== */
+  .rumus {
+    background: var(--biru-muda);
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 15.5px;
+    margin-bottom: 18px;
+    overflow-x: auto;
+  }
+  .rumus .baris { margin: 4px 0; white-space: nowrap; }
+  .rumus i { font-family: Georgia, "Times New Roman", serif; }
+  .grid-hasil {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .sel {
+    border: 1.5px solid var(--garis);
+    border-radius: 14px;
+    padding: 10px 14px;
+  }
+  .sel .lbl { font-size: 12.5px; color: var(--teks-redup); }
+  .sel .val {
+    font-family: var(--font-judul);
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--teks);
+  }
+  .sel.sorot {
+    border-color: var(--lime);
+    background: #F7FEE7;
+  }
+  .sel.sorot .val { color: #3F6212; }
+  .sel.lebar { grid-column: span 2; }
+  .keterangan {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 15px;
+    border-left: 6px solid var(--biru);
+    background: #F9FAFB;
+  }
+  .keterangan.naik { border-left-color: var(--lime-tua); background: #F7FEE7; }
+  .keterangan b { font-family: var(--font-judul); }
+  .catatan { font-size: 13px; color: var(--teks-redup); margin-top: 10px; }
+
+  @media (max-width: 760px) {
+    .kontrol { grid-template-columns: 1fr 1fr; }
+    .grid-hasil { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wadah">
+
+  <h1>Pengukuran Hambatan Batang Logam Bercacat dengan Probe Dua Titik</h1>
+  <p class="subjudul">
+    Batang logam homogen sepanjang L = 1 m dengan diameter sehat d<sub>0</sub> = 0.01 m memiliki
+    penipisan berbentuk kosinus di x<sub>d</sub> = 0.5 m sepanjang l = 0.4 m. Hambatan di antara
+    dua probe dihitung dari hukum Pouillet bentuk integral menggunakan aturan trapesium.
+  </p>
+
+  <!-- ===== Kontrol ===== -->
+  <div class="kartu">
+    <div class="kontrol">
+      <div class="grup">
+        <label class="judul-kontrol">Rasio diameter α = d/d<sub>0</sub></label>
+        <div class="segmen" id="pilihAlpha">
+          <button data-alpha="0.8">0.8</button>
+          <button data-alpha="0.5">0.5</button>
+          <button data-alpha="0.2" class="aktif">0.2</button>
+        </div>
+      </div>
+      <div class="grup">
+        <label class="judul-kontrol" for="inputN">Jumlah irisan n</label>
+        <input type="number" id="inputN" value="20" min="1" max="500" step="1">
+      </div>
+      <div class="grup">
+        <label class="judul-kontrol" for="sliderXa">Posisi probe A, x<sub>a</sub>
+          <span class="nilai-kontrol" id="labelXa">0.20</span></label>
+        <input type="range" id="sliderXa" min="0" max="1" step="0.01" value="0.2">
+      </div>
+      <div class="grup">
+        <label class="judul-kontrol" for="sliderXb">Posisi probe B, x<sub>b</sub>
+          <span class="nilai-kontrol" id="labelXb">0.80</span></label>
+        <input type="range" id="sliderXb" min="0" max="1" step="0.01" value="0.8">
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Canvas ilustrasi ===== -->
+  <div class="kartu kartu-canvas">
+    <canvas id="kanvas" width="900" height="640" aria-label="Ilustrasi probe dua titik pada batang logam bercacat"></canvas>
+  </div>
+
+  <!-- ===== Panel hasil ===== -->
+  <div class="kartu">
+    <h2>Hasil Perhitungan</h2>
+    <div class="rumus">
+      <div class="baris"><i>R</i> = (4<i>ρ</i>/π) ∫<sub><i>x</i><sub>a</sub></sub><sup><i>x</i><sub>b</sub></sup> d<i>x</i> / <i>D</i>²(<i>x</i>)
+        &nbsp;≈&nbsp; (2<i>ρ</i>Δ<i>x</i>/π) Σ<sub><i>i</i>=1</sub><sup><i>n</i></sup> [ 1/<i>D</i>²(<i>x<sub>i</sub></i>) + 1/<i>D</i>²(<i>x</i><sub><i>i</i>+1</sub>) ]</div>
+      <div class="baris">Δ<i>x</i> = (<i>x</i><sub>b</sub> − <i>x</i><sub>a</sub>)/<i>n</i>, &nbsp;
+        <i>x<sub>i</sub></i> = <i>x</i><sub>a</sub> + (<i>i</i> − 1)Δ<i>x</i>, &nbsp;
+        <i>R</i><sub>sehat</sub>/<i>ρ</i> = 4(<i>x</i><sub>b</sub> − <i>x</i><sub>a</sub>)/(π<i>d</i><sub>0</sub>²)</div>
+    </div>
+    <div class="grid-hasil">
+      <div class="sel"><div class="lbl">x<sub>a</sub> (m)</div><div class="val" id="hXa">–</div></div>
+      <div class="sel"><div class="lbl">x<sub>b</sub> (m)</div><div class="val" id="hXb">–</div></div>
+      <div class="sel"><div class="lbl">n (irisan)</div><div class="val" id="hN">–</div></div>
+      <div class="sel"><div class="lbl">Δx (m)</div><div class="val" id="hDx">–</div></div>
+      <div class="sel sorot lebar"><div class="lbl">R/ρ terukur (m⁻¹)</div><div class="val" id="hR">–</div></div>
+      <div class="sel lebar"><div class="lbl">R/ρ batang sehat, panjang sama (m⁻¹)</div><div class="val" id="hRs">–</div></div>
+      <div class="sel sorot lebar"><div class="lbl">Rasio R / R<sub>sehat</sub></div><div class="val" id="hRasio">–</div></div>
+      <div class="sel lebar"><div class="lbl">Parameter cacat</div><div class="val" id="hCacat" style="font-size:15px">–</div></div>
+    </div>
+    <div class="keterangan" id="keterangan">–</div>
+    <p class="catatan">Resistivitas ρ tidak ditentukan, sehingga hambatan ditampilkan sebagai R/ρ dalam satuan m⁻¹.
+      Kalikan dengan ρ (Ω·m) bahan untuk memperoleh R dalam ohm.</p>
+  </div>
+
+</div>
+
+<script>
+// ================================================================
+//  PARAMETER FISIS
+// ================================================================
+const L = 1;        // panjang batang (m)
+const d0 = 0.01;    // diameter bagian sehat (m)
+const xd = 0.5;     // pusat penipisan (m)
+const l = 0.4;      // panjang daerah penipisan (m)
+const k = 2 * Math.PI / l;  // bilangan gelombang penipisan
+
+// Status yang dapat diubah pengguna
+const status = { alpha: 0.2, n: 20, xa: 0.2, xb: 0.8 };
+
+// ================================================================
+//  MODEL DIAMETER D(x) DAN PERHITUNGAN HAMBATAN
+// ================================================================
+
+// Diameter batang di posisi x untuk rasio alpha tertentu
+function diameter(x, alpha) {
+  const awal = xd - l / 2;
+  const akhir = xd + l / 2;
+  if (x < awal || x > akhir) return d0;   // bagian sehat
+  return d0 * (0.5 * (1 - alpha) * (1 + Math.cos(k * (x - awal))) + alpha);
+}
+
+// Hambatan per resistivitas R/ρ dengan aturan trapesium
+function hambatanPerRho(xa, xb, n, alpha) {
+  const dx = (xb - xa) / n;
+  let jumlah = 0;
+  for (let i = 1; i <= n; i++) {
+    const xi = xa + (i - 1) * dx;
+    const xi1 = xa + i * dx;
+    jumlah += 1 / diameter(xi, alpha) ** 2 + 1 / diameter(xi1, alpha) ** 2;
+  }
+  return (2 * dx / Math.PI) * jumlah;
+}
+
+// Hambatan per resistivitas untuk batang sehat dengan panjang sama
+function hambatanSehatPerRho(xa, xb) {
+  return 4 * (xb - xa) / (Math.PI * d0 * d0);
+}
+
+// ================================================================
+//  PENGATURAN CANVAS (tajam di layar beresolusi tinggi)
+// ================================================================
+const kanvas = document.getElementById("kanvas");
+const ctx = kanvas.getContext("2d");
+const LEBAR = 900, TINGGI = 640;
+const skala = window.devicePixelRatio || 1;
+kanvas.width = LEBAR * skala;
+kanvas.height = TINGGI * skala;
+ctx.scale(skala, skala);
+
+// Warna
+const BIRU = "#2377FE";
+const LIME = "#A3E635";
+const LIME_TUA = "#65A30D";
+const TEKS = "#374151";
+const TEKS_REDUP = "#6B7280";
+const FONT_JUDUL = '"Nunito", sans-serif';
+const FONT_TEKS = '"Garet", "Nunito", sans-serif';
+
+// Pemetaan sumbu-x yang SAMA untuk batang dan grafik
+const X_KIRI = 80, X_KANAN = 840;
+const px = x => X_KIRI + (x / L) * (X_KANAN - X_KIRI);
+
+// Geometri batang
+const Y_BATANG = 262;      // garis tengah batang
+const SETENGAH_MAKS = 32;  // setengah tebal batang sehat (piksel)
+const setengahTebal = x => SETENGAH_MAKS * diameter(x, status.alpha) / d0;
+const permukaanAtas = x => Y_BATANG - setengahTebal(x);
+const permukaanBawah = x => Y_BATANG + setengahTebal(x);
+
+// Geometri grafik D(x)
+const G_ATAS = 392, G_BAWAH = 578;
+const D_MAKS = 0.013;
+const py = D => G_BAWAH - (D / D_MAKS) * (G_BAWAH - G_ATAS);
+
+// ================================================================
+//  FUNGSI BANTU MENGGAMBAR
+// ================================================================
+function teks(str, x, y, opsi = {}) {
+  ctx.save();
+  ctx.font = `${opsi.tebal || 400} ${opsi.ukuran || 13}px ${opsi.font || FONT_TEKS}`;
+  ctx.fillStyle = opsi.warna || TEKS;
+  ctx.textAlign = opsi.rata || "left";
+  ctx.textBaseline = opsi.dasar || "alphabetic";
+  ctx.fillText(str, x, y);
+  ctx.restore();
+}
+
+function kotakBulat(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function panahGanda(x1, x2, y, warna) {
+  ctx.save();
+  ctx.strokeStyle = warna;
+  ctx.fillStyle = warna;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(x1, y);
+  ctx.lineTo(x2, y);
+  ctx.stroke();
+  const p = Math.min(6, Math.max(3, (x2 - x1) / 3));
+  [[x1, 1], [x2, -1]].forEach(([x, arah]) => {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + arah * p, y - 3.5);
+    ctx.lineTo(x + arah * p, y + 3.5);
+    ctx.closePath();
+    ctx.fill();
+  });
+  // garis batas tegak kecil
+  ctx.beginPath();
+  ctx.moveTo(x1, y - 6); ctx.lineTo(x1, y + 6);
+  ctx.moveTo(x2, y - 6); ctx.lineTo(x2, y + 6);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Membentuk lintasan tepi batang mengikuti D(x)
+function lintasanBatang(x0, x1, sampel = 400) {
+  ctx.beginPath();
+  for (let j = 0; j <= sampel; j++) {
+    const x = x0 + (x1 - x0) * j / sampel;
+    const y = permukaanAtas(x);
+    j === 0 ? ctx.moveTo(px(x), y) : ctx.lineTo(px(x), y);
+  }
+  for (let j = sampel; j >= 0; j--) {
+    const x = x0 + (x1 - x0) * j / sampel;
+    ctx.lineTo(px(x), permukaanBawah(x));
+  }
+  ctx.closePath();
+}
+
+// ================================================================
+//  BAGIAN 1: OHMMETER, KABEL, DAN PROBE
+// ================================================================
+function gambarOhmmeter(nilaiR) {
+  const bx = 305, by = 16, bw = 290, bh = 98;
+
+  // bayangan lembut + badan kotak biru
+  ctx.save();
+  ctx.shadowColor = "rgba(35,119,254,0.28)";
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 5;
+  kotakBulat(bx, by, bw, bh, 18);
+  ctx.fillStyle = BIRU;
+  ctx.fill();
+  ctx.restore();
+
+  teks("OHMMETER", bx + 20, by + 28, { font: FONT_JUDUL, tebal: 900, ukuran: 17, warna: "#fff" });
+  teks("probe dua titik", bx + bw - 20, by + 28, { font: FONT_JUDUL, tebal: 600, ukuran: 13, warna: "#DBEAFE", rata: "right" });
+
+  // layar tampilan
+  kotakBulat(bx + 16, by + 40, bw - 32, 42, 11);
+  ctx.fillStyle = "#0F1E3D";
+  ctx.fill();
+  teks("R/ρ =", bx + 30, by + 67, { font: FONT_JUDUL, tebal: 700, ukuran: 14, warna: "#BFDBFE" });
+  teks(nilaiR.toFixed(1), bx + bw - 62, by + 69, { font: FONT_JUDUL, tebal: 900, ukuran: 23, warna: LIME, rata: "right" });
+  teks("m⁻¹", bx + bw - 56, by + 68, { font: FONT_JUDUL, tebal: 700, ukuran: 13, warna: "#BFDBFE" });
+
+  // terminal
+  return {
+    terminalA: { x: bx + 60, y: by + bh },
+    terminalB: { x: bx + bw - 60, y: by + bh }
+  };
+}
+
+function gambarKabel(dari, keX, keY, warna) {
+  ctx.save();
+  ctx.strokeStyle = warna;
+  ctx.lineWidth = 3.5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(dari.x, dari.y);
+  ctx.bezierCurveTo(dari.x, dari.y + 45, keX, keY - 45, keX, keY);
+  ctx.stroke();
+  ctx.restore();
+  // titik terminal
+  ctx.beginPath();
+  ctx.arc(dari.x, dari.y, 6, 0, 2 * Math.PI);
+  ctx.fillStyle = warna;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#fff";
+  ctx.stroke();
+}
+
+function gambarProbe(x, label, warna, warnaGaris, sisi) {
+  const xp = px(x);
+  const ujung = permukaanAtas(x);          // ujung segitiga menyentuh permukaan
+  const pangkalSegitiga = ujung - 16;
+  const atasBadan = 160;
+
+  ctx.save();
+  // gagang
+  kotakBulat(xp - 9, atasBadan - 4, 18, 24, 6);
+  ctx.fillStyle = warna;
+  ctx.fill();
+  ctx.strokeStyle = warnaGaris;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  // batang probe
+  ctx.fillStyle = "#D1D5DB";
+  ctx.fillRect(xp - 3, atasBadan + 20, 6, pangkalSegitiga - atasBadan - 20);
+  ctx.strokeStyle = "#9CA3AF";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(xp - 3, atasBadan + 20, 6, pangkalSegitiga - atasBadan - 20);
+  // ujung segitiga
+  ctx.beginPath();
+  ctx.moveTo(xp - 8, pangkalSegitiga);
+  ctx.lineTo(xp + 8, pangkalSegitiga);
+  ctx.lineTo(xp, ujung);
+  ctx.closePath();
+  ctx.fillStyle = warna;
+  ctx.fill();
+  ctx.strokeStyle = warnaGaris;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  // titik kontak
+  ctx.beginPath();
+  ctx.arc(xp, ujung, 2.5, 0, 2 * Math.PI);
+  ctx.fillStyle = warnaGaris;
+  ctx.fill();
+  ctx.restore();
+
+  // label probe
+  const dx = sisi === "kiri" ? -16 : 16;
+  const rata = sisi === "kiri" ? "right" : "left";
+  teks("Probe " + label, xp + dx, atasBadan + 14, { font: FONT_JUDUL, tebal: 800, ukuran: 14, warna: warnaGaris, rata });
+  teks(`x${label === "A" ? "a" : "b"} = ${x.toFixed(2)}`, xp + dx, atasBadan + 31, { ukuran: 12.5, warna: TEKS, rata });
+
+  return { x: xp, atas: atasBadan - 4, ujung };
+}
+
+// ================================================================
+//  BAGIAN 2: BATANG LOGAM DENGAN IRISAN TRAPESIUM
+// ================================================================
+function gambarBatang(nodes) {
+  const { xa, xb } = status;
+
+  // badan batang dengan gradien metalik
+  const grad = ctx.createLinearGradient(0, Y_BATANG - SETENGAH_MAKS, 0, Y_BATANG + SETENGAH_MAKS);
+  grad.addColorStop(0, "#9CA3AF");
+  grad.addColorStop(0.22, "#F3F4F6");
+  grad.addColorStop(0.45, "#C7CCD3");
+  grad.addColorStop(0.75, "#8B929C");
+  grad.addColorStop(1, "#5B626C");
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.15)";
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 4;
+  lintasanBatang(0, L);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.restore();
+  lintasanBatang(0, L);
+  ctx.strokeStyle = "#6B7280";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  // arsir tipis di antara kedua probe (dipotong mengikuti bentuk batang)
+  ctx.save();
+  lintasanBatang(xa, xb, 300);
+  ctx.clip();
+  ctx.fillStyle = "rgba(35,119,254,0.18)";
+  ctx.fillRect(px(xa), Y_BATANG - 40, px(xb) - px(xa), 80);
+  ctx.strokeStyle = "rgba(35,119,254,0.35)";
+  ctx.lineWidth = 1;
+  for (let s = px(xa) - 80; s < px(xb) + 80; s += 7) {
+    ctx.beginPath();
+    ctx.moveTo(s, Y_BATANG + 40);
+    ctx.lineTo(s + 80, Y_BATANG - 40);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // irisan trapesium: garis tegak di setiap xi + sisi miring atas & bawah
+  ctx.save();
+  ctx.strokeStyle = BIRU;
+  ctx.lineWidth = nodes.length > 120 ? 0.6 : 1.1;
+  ctx.beginPath();
+  nodes.forEach(x => {
+    ctx.moveTo(px(x), permukaanAtas(x));
+    ctx.lineTo(px(x), permukaanBawah(x));
+  });
+  for (let i = 0; i < nodes.length - 1; i++) {
+    const a = nodes[i], b = nodes[i + 1];
+    ctx.moveTo(px(a), permukaanAtas(a)); ctx.lineTo(px(b), permukaanAtas(b));
+    ctx.moveTo(px(a), permukaanBawah(a)); ctx.lineTo(px(b), permukaanBawah(b));
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // panah Δx pada trapesium pertama
+  const x1 = px(nodes[0]), x2 = px(nodes[1]);
+  const yPanah = Y_BATANG + SETENGAH_MAKS + 16;
+  panahGanda(x1, x2, yPanah, BIRU);
+  teks("Δx", (x1 + x2) / 2, yPanah + 17, { font: FONT_JUDUL, tebal: 800, ukuran: 13, warna: BIRU, rata: "center" });
+
+  // label ujung batang
+  teks("x = 0", px(0) - 10, Y_BATANG + 5, { font: FONT_JUDUL, tebal: 700, ukuran: 13, rata: "right" });
+  teks("x = L", px(L) + 10, Y_BATANG + 5, { font: FONT_JUDUL, tebal: 700, ukuran: 13 });
+
+  // label cacat
+  const yLabel = Y_BATANG + SETENGAH_MAKS + 52;
+  ctx.save();
+  ctx.strokeStyle = TEKS_REDUP;
+  ctx.fillStyle = TEKS_REDUP;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(px(xd), yLabel - 14);
+  ctx.lineTo(px(xd), permukaanBawah(xd) + 4);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(px(xd), permukaanBawah(xd) + 2);
+  ctx.lineTo(px(xd) - 4, permukaanBawah(xd) + 9);
+  ctx.lineTo(px(xd) + 4, permukaanBawah(xd) + 9);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  const lbl = "cacat di xd = 0.5";
+  ctx.font = `800 13px ${FONT_JUDUL}`;
+  const w = ctx.measureText(lbl).width + 20;
+  kotakBulat(px(xd) - w / 2, yLabel - 14, w, 24, 12);
+  ctx.fillStyle = "#fff";
+  ctx.fill();
+  ctx.strokeStyle = "#D1D5DB";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  teks(lbl, px(xd), yLabel + 3, { font: FONT_JUDUL, tebal: 800, ukuran: 13, rata: "center" });
+}
+
+// ================================================================
+//  BAGIAN 3: GRAFIK SEBARAN D(x)
+// ================================================================
+function gambarGrafik(nodes) {
+  const { xa, xb, alpha } = status;
+
+  // judul grafik
+  teks("Profil diameter D(x)", X_KIRI, G_ATAS - 12, { font: FONT_JUDUL, tebal: 800, ukuran: 14, warna: BIRU });
+
+  // arsir daerah xa–xb
+  ctx.fillStyle = "rgba(35,119,254,0.10)";
+  ctx.fillRect(px(xa), G_ATAS, px(xb) - px(xa), G_BAWAH - G_ATAS);
+
+  // garis bantu horizontal + angka skala sumbu-y
+  ctx.save();
+  for (let D = 0; D <= 0.0121; D += 0.002) {
+    const y = py(D);
+    ctx.strokeStyle = "#F1F2F4";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(X_KIRI, y);
+    ctx.lineTo(X_KANAN, y);
+    ctx.stroke();
+    teks(D.toFixed(3), X_KIRI - 8, y + 4, { ukuran: 11.5, warna: TEKS_REDUP, rata: "right" });
+  }
+  // angka skala sumbu-x
+  for (let x = 0; x <= 1.0001; x += 0.1) {
+    const xx = px(x);
+    ctx.strokeStyle = TEKS_REDUP;
+    ctx.beginPath();
+    ctx.moveTo(xx, G_BAWAH);
+    ctx.lineTo(xx, G_BAWAH + 5);
+    ctx.stroke();
+    teks(x.toFixed(1), xx, G_BAWAH + 19, { ukuran: 11.5, warna: TEKS_REDUP, rata: "center" });
+  }
+  // sumbu
+  ctx.strokeStyle = TEKS;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(X_KIRI, G_ATAS);
+  ctx.lineTo(X_KIRI, G_BAWAH);
+  ctx.lineTo(X_KANAN, G_BAWAH);
+  ctx.stroke();
+  ctx.restore();
+
+  // label sumbu
+  teks("x (m)", (X_KIRI + X_KANAN) / 2, G_BAWAH + 40, { font: FONT_JUDUL, tebal: 700, ukuran: 13, rata: "center" });
+  ctx.save();
+  ctx.translate(22, (G_ATAS + G_BAWAH) / 2);
+  ctx.rotate(-Math.PI / 2);
+  teks("D(x) (m)", 0, 0, { font: FONT_JUDUL, tebal: 700, ukuran: 13, rata: "center" });
+  ctx.restore();
+
+  // 101 titik sebaran D(x)
+  ctx.fillStyle = "#9CA3AF";
+  for (let j = 0; j <= 100; j++) {
+    const x = j / 100;
+    ctx.beginPath();
+    ctx.arc(px(x), py(diameter(x, alpha)), 2.6, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  // titik xi yang dipakai dalam perhitungan
+  const r = nodes.length > 150 ? 2.6 : nodes.length > 60 ? 3.4 : 4.6;
+  nodes.forEach(x => {
+    ctx.beginPath();
+    ctx.arc(px(x), py(diameter(x, alpha)), r, 0, 2 * Math.PI);
+    ctx.fillStyle = BIRU;
+    ctx.fill();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = "#fff";
+    ctx.stroke();
+  });
+
+}
+
+// Legenda grafik (di kanan atas, di atas garis D = 0.012), digambar paling akhir
+function gambarLegenda(nodes) {
+  const lx = X_KANAN - 300, ly = G_ATAS + 2;
+  kotakBulat(lx - 12, ly - 6, 290, 24, 12);
+  ctx.fillStyle = "rgba(255,255,255,0.95)";
+  ctx.fill();
+  ctx.strokeStyle = "#E5E7EB";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = "#9CA3AF";
+  ctx.beginPath(); ctx.arc(lx, ly + 6, 3, 0, 2 * Math.PI); ctx.fill();
+  teks("D(x), 101 titik", lx + 10, ly + 10, { ukuran: 12, warna: TEKS });
+  ctx.fillStyle = BIRU;
+  ctx.beginPath(); ctx.arc(lx + 130, ly + 6, 4.6, 0, 2 * Math.PI); ctx.fill();
+  teks(`titik xᵢ (${nodes.length} titik)`, lx + 141, ly + 10, { ukuran: 12, warna: TEKS });
+}
+
+// Garis putus-putus dari ujung probe ke grafik
+function gambarGarisPenghubung(x, warna) {
+  ctx.save();
+  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = warna;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(px(x), permukaanBawah(x) + 2);
+  ctx.lineTo(px(x), G_BAWAH);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ================================================================
+//  GAMBAR ULANG SELURUH ILUSTRASI
+// ================================================================
+function gambar() {
+  const { xa, xb, n, alpha } = status;
+  const dx = (xb - xa) / n;
+  const nodes = Array.from({ length: n + 1 }, (_, i) => xa + i * dx);  // x1 ... x(n+1)
+  const R = hambatanPerRho(xa, xb, n, alpha);
+  const Rs = hambatanSehatPerRho(xa, xb);
+
+  ctx.clearRect(0, 0, LEBAR, TINGGI);
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, LEBAR, TINGGI);
+
+  // teks penjelasan di kiri atas
+  teks("Cara kerja", 24, 34, { font: FONT_JUDUL, tebal: 800, ukuran: 14, warna: BIRU });
+  ["Arus I dialirkan lewat probe A", "dan B; tegangan V diukur oleh", "dua probe yang sama."].forEach((s, i) =>
+    teks(s, 24, 55 + i * 18, { ukuran: 13 }));
+  teks("R = V / I", 24, 118, { font: FONT_JUDUL, tebal: 900, ukuran: 16, warna: TEKS });
+
+  // info batang di kanan atas
+  teks("Batang", LEBAR - 24, 34, { font: FONT_JUDUL, tebal: 800, ukuran: 14, warna: BIRU, rata: "right" });
+  [`L = 1 m,  d₀ = 0.01 m`, `xd = 0.5 m,  l = 0.4 m`, `α = ${alpha},  n = ${n}`].forEach((s, i) =>
+    teks(s, LEBAR - 24, 55 + i * 18, { ukuran: 13, rata: "right" }));
+
+  gambarGrafik(nodes);
+  // garis penghubung digambar lagi di atas arsir grafik, lalu batang di atasnya
+  gambarGarisPenghubung(xa, BIRU);
+  gambarGarisPenghubung(xb, LIME_TUA);
+  gambarBatang(nodes);
+  gambarLegenda(nodes);
+
+  const { terminalA, terminalB } = gambarOhmmeter(R);
+  const pA = gambarProbe(xa, "A", BIRU, "#1D4ED8", "kiri");
+  const pB = gambarProbe(xb, "B", LIME, LIME_TUA, "kanan");
+  gambarKabel(terminalA, pA.x, pA.atas, BIRU);
+  gambarKabel(terminalB, pB.x, pB.atas, LIME_TUA);
+
+  perbaruiPanel(R, Rs, dx);
+}
+
+// ================================================================
+//  PANEL HASIL
+// ================================================================
+function perbaruiPanel(R, Rs, dx) {
+  const { xa, xb, n, alpha } = status;
+  const rasio = R / Rs;
+  document.getElementById("hXa").textContent = xa.toFixed(2);
+  document.getElementById("hXb").textContent = xb.toFixed(2);
+  document.getElementById("hN").textContent = n;
+  document.getElementById("hDx").textContent = dx.toPrecision(4);
+  document.getElementById("hR").textContent = R.toFixed(1) + " m⁻¹";
+  document.getElementById("hRs").textContent = Rs.toFixed(1) + " m⁻¹";
+  document.getElementById("hRasio").textContent = rasio.toFixed(3);
+  document.getElementById("hCacat").textContent =
+    `α = ${alpha} → d = ${(alpha * d0).toFixed(3)} m, daerah ${(xd - l / 2).toFixed(1)}–${(xd + l / 2).toFixed(1)} m`;
+
+  // apakah probe mengapit daerah penipisan?
+  const awal = xd - l / 2, akhir = xd + l / 2;
+  const el = document.getElementById("keterangan");
+  if (xb <= awal || xa >= akhir) {
+    el.className = "keterangan";
+    el.innerHTML = "<b>Probe tidak mengapit daerah penipisan.</b> Seluruh bagian di antara probe berdiameter d₀, " +
+      "sehingga hambatan sama dengan batang sehat (rasio = 1).";
+  } else if (xa <= awal && xb >= akhir) {
+    el.className = "keterangan naik";
+    el.innerHTML = `<b>Probe mengapit seluruh daerah penipisan.</b> Penampang yang mengecil membuat hambatan naik ` +
+      `menjadi ${rasio.toFixed(3)} kali hambatan batang sehat dengan panjang yang sama.`;
+  } else {
+    el.className = "keterangan naik";
+    el.innerHTML = `<b>Probe mengapit sebagian daerah penipisan.</b> Hanya bagian cacat di antara probe yang ikut terukur, ` +
+      `sehingga hambatan naik menjadi ${rasio.toFixed(3)} kali hambatan batang sehat.`;
+  }
+}
+
+// ================================================================
+//  KONTROL INTERAKTIF
+// ================================================================
+const sliderXa = document.getElementById("sliderXa");
+const sliderXb = document.getElementById("sliderXb");
+const inputN = document.getElementById("inputN");
+const CELAH = 0.01;  // jarak minimum antara xa dan xb
+
+function bulat2(v) { return Math.round(v * 100) / 100; }
+
+function sinkronSlider() {
+  sliderXa.value = status.xa;
+  sliderXb.value = status.xb;
+  document.getElementById("labelXa").textContent = status.xa.toFixed(2);
+  document.getElementById("labelXb").textContent = status.xb.toFixed(2);
+}
+
+// Saat xa digeser: jika menyusul xb, xb ikut terdorong ke kanan
+sliderXa.addEventListener("input", () => {
+  let xa = bulat2(Math.min(parseFloat(sliderXa.value), L - CELAH));
+  status.xa = xa;
+  if (status.xb <= xa) status.xb = bulat2(xa + CELAH);
+  sinkronSlider();
+  gambar();
+});
+
+// Saat xb digeser: jika menyusul xa, xa ikut terdorong ke kiri
+sliderXb.addEventListener("input", () => {
+  let xb = bulat2(Math.max(parseFloat(sliderXb.value), CELAH));
+  status.xb = xb;
+  if (status.xa >= xb) status.xa = bulat2(xb - CELAH);
+  sinkronSlider();
+  gambar();
+});
+
+// Input n: bilangan bulat 1–500
+inputN.addEventListener("input", () => {
+  const v = parseInt(inputN.value, 10);
+  if (!Number.isFinite(v) || v < 1) return;   // tunggu sampai isian valid
+  status.n = Math.min(v, 500);
+  gambar();
+});
+inputN.addEventListener("change", () => {
+  inputN.value = status.n;  // rapikan isian yang tidak valid
+});
+
+// Tombol pilihan α
+document.querySelectorAll("#pilihAlpha button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#pilihAlpha button").forEach(b => b.classList.remove("aktif"));
+    btn.classList.add("aktif");
+    status.alpha = parseFloat(btn.dataset.alpha);
+    gambar();
+  });
+});
+
+// Gambar pertama kali, lalu gambar ulang setelah font selesai dimuat
+sinkronSlider();
+gambar();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(gambar);
+</script>
+</body>
+</html>
